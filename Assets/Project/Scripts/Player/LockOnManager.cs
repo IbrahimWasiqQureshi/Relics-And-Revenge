@@ -59,6 +59,10 @@ public class LockOnManager : MonoBehaviour
 
     private void Update()
     {
+        // Follow whichever player is actually active (Player / Player 2 swap at runtime).
+        if (player == null || !player.gameObject.activeInHierarchy)
+            ResolveActivePlayer();
+
         if (player == null || playerCamera == null)
             return;
 
@@ -79,6 +83,23 @@ public class LockOnManager : MonoBehaviour
         UpdateOutlines();
     }
 
+    /// <summary>Finds the active object tagged Player and switches lock-on to it.</summary>
+    private void ResolveActivePlayer()
+    {
+        GameObject active = GameObject.FindGameObjectWithTag("Player"); // only returns active objects
+        if (active == null || active.transform == player)
+            return;
+
+        if (IsLockedOn)
+            Unlock();
+
+        player = active.transform;
+        Animator anim = active.GetComponent<Animator>();
+        if (anim != null)
+            playerAnimator = anim;
+    }
+
+
 
     // =========================================================
     // FIND VISIBLE TARGETS
@@ -97,6 +118,9 @@ public class LockOnManager : MonoBehaviour
                 continue;
 
             if (!target.gameObject.activeInHierarchy)
+                continue;
+
+            if (target.IsDead)
                 continue;
 
             if (target.transform == player)
@@ -441,7 +465,7 @@ public class LockOnManager : MonoBehaviour
 
     private void HandleLockOn()
     {
-        if (!Input.GetKeyDown(lockOnKey))
+        if (!GameInput.Down(lockOnKey, Act.LockOn))
             return;
 
 
@@ -490,6 +514,17 @@ public class LockOnManager : MonoBehaviour
     // =========================================================
     // UNLOCK
     // =========================================================
+
+    // Called when an enemy dies: lets go of the lock if that enemy was the target
+    public void ReleaseIfTarget(LockOnTarget target)
+    {
+        if (target == null)
+            return;
+
+        if (currentTarget == target)
+            Unlock();
+    }
+
 
     public void Unlock()
     {
@@ -621,7 +656,8 @@ private void UpdateOutlines()
                 continue;
             }
 
-            if (target == highlighted)
+            // bosses never get the outline: when locked on they get the glowing dot (BossLockOnDot)
+            if (target == highlighted && !target.isBoss)
             {
                 outline.SetState(
                     IsLockedOn

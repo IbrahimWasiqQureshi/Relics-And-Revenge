@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569fa2fd737ebbb479d5534a1d51b29e, type: 3}
+  m_Name: Kingsguard Shield
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: kingsguard_shield
+  displayName: Kingsguard Shield
+  category: 1
+  icon: {fileID: 21300000, guid: a0fd7d24b56a34243a11852c9489bd62, type: 3}
+  iconColor: {r: 0.86, g: 0.72, b: 0.47, a: 1}
+  accentColor: {r: 0.76, g: 0.6, b: 0.34, a: 1}
+  typeLabel: Shield
+  tagsLabel: Medium Shield
+  subtitle: Oak and iron, bound in steel
+  description: A heavy round shield. Raised in time, it turns aside any blow aimed
+    at the one who holds it.
+  stats:
+  - label: Physical block
+    value: 100%
+  - label: Weight
+    value: 4.5
+  effectText: 
+  effectIcon: {fileID: 0}
+  effectColor: {r: 0.8, g: 0.22, b: 0.2, a: 1}
+  stackable: 0
+  maxStack: 99
+  showCount: 1
+  keepWhenEmpty: 0
+  equipSlot: 2
+  relicKingdom: 

@@ -9,12 +9,21 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private int maxHealth = 100;
 
     private int currentHealth;
+
+    public int CurrentHealth { get { return currentHealth; } }
+    public int MaxHealth { get { return maxHealth; } }
     private bool isDead = false;
 
     [Header("Invincibility")]
     [SerializeField] private float invincibleTime = 0.5f;
 
     private bool isInvincible = false;
+
+    [Header("Block")]
+    [Tooltip("Invincible time after a blocked hit, so one swing is only blocked once.")]
+    [SerializeField] private float blockInvincibleTime = 0.5f;
+    [Tooltip("How long the block recoil animation is allowed to play before blocking resumes.")]
+    [SerializeField] private float blockRecoilTime = 0.7f;
 
     private Animator animator;
 
@@ -27,6 +36,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     // Healing system
     private HealingFlaskSystem healingFlaskSystem;
 
+    private PlayerStamina stamina;
+
     private void Awake()
     {
         currentHealth = maxHealth;
@@ -37,12 +48,17 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         characterController = GetComponent<CharacterController>();
 
         healingFlaskSystem = GetComponent<HealingFlaskSystem>();
+
+        stamina = GetComponent<PlayerStamina>();
     }
 
     private void Start()
     {
-        healthBar.SetMaxHealth(maxHealth);
-        healthBar.SetHealth(currentHealth);
+        if (healthBar != null)
+        {
+            healthBar.SetMaxHealth(maxHealth);
+            healthBar.SetHealth(currentHealth);
+        }
     }
 
     // =========================================================
@@ -54,6 +70,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (isDead || isInvincible)
             return;
 
+        // Dodge i-frames: the hit passes straight through.
+        if (playerController != null && playerController.IsDodgeInvulnerable)
+            return;
+
         // =====================================================
         // BLOCKING
         // =====================================================
@@ -62,8 +82,16 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             playerController.isBlocking &&
             ShieldBlock.IsBlocking)
         {
-            Debug.Log("Attack Blocked");
-            return;
+            // STAMINA: with an empty bar the guard breaks and the hit goes through
+            bool guardBroken = stamina != null && stamina.GuardBreakWhenEmpty && stamina.IsEmpty;
+
+            if (!guardBroken)
+            {
+                OnBlockedHit();
+                return;
+            }
+
+            Debug.Log("Guard broken: no stamina left");
         }
 
         // =====================================================
@@ -83,9 +111,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         currentHealth -= damage;
         currentHealth = Mathf.Max(currentHealth, 0);
 
-        healthBar.SetHealth(currentHealth);
+        if (healthBar != null)
+            healthBar.SetHealth(currentHealth);
 
         Debug.Log("Player HP: " + currentHealth);
+
+        if (CameraShake.Instance != null)
+            CameraShake.Instance.ShakeOnDamage();
 
         // =====================================================
         // DEATH
@@ -122,6 +154,81 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     }
 
     // =========================================================
+    // BLOCKED HIT
+    // =========================================================
+
+    /// Heavy hits (boss slams, roars): pushes the player back over 'time' seconds.
+    public void Knockback(Vector3 direction, float distance, float time)
+    {
+        if (isDead || characterController == null) return;
+        StartCoroutine(KnockbackRoutine(direction, distance, Mathf.Max(0.05f, time)));
+    }
+
+    private IEnumerator KnockbackRoutine(Vector3 direction, float distance, float time)
+    {
+        direction.y = 0f;
+        direction.Normalize();
+        float t = 0f;
+        while (t < time)
+        {
+            float dt = Time.deltaTime;
+            t += dt;
+            // fast at first, then slowing down
+            float k = 2f * (1f - t / time) / time;
+            if (characterController != null && characterController.enabled && !isDead)
+                characterController.Move(direction * distance * k * dt + Vector3.down * 2f * dt);
+            yield return null;
+        }
+    }
+
+    
+public void OnBlockedHit()
+    {
+        if (isDead || isInvincible)
+            return;
+
+        Debug.Log("Attack Blocked");
+
+        // STAMINA: holding the shield against a hit costs stamina
+        if (stamina != null)
+            stamina.Spend(stamina.blockHitCost);
+
+        if (animator != null)
+        {
+            animator.SetBool("BlockRecoil", true);
+            animator.ResetTrigger("BlockHit");
+            animator.SetTrigger("BlockHit");
+        }
+
+        if (ShieldBlock.Instance != null)
+            ShieldBlock.Instance.PlayBlockSparks();
+
+        if (CameraShake.Instance != null)
+            CameraShake.Instance.ShakeOnBlock();
+
+        StartCoroutine(BlockInvincibility());
+    }
+
+    private IEnumerator BlockInvincibility()
+    {
+        isInvincible = true;
+
+        yield return new WaitForSeconds(blockInvincibleTime);
+
+        isInvincible = false;
+
+        float rest = blockRecoilTime - blockInvincibleTime;
+        if (rest > 0f)
+            yield return new WaitForSeconds(rest);
+
+        if (animator != null)
+        {
+            animator.SetBool("BlockRecoil", false);
+            animator.ResetTrigger("BlockHit");
+        }
+    }
+
+    // =========================================================
     // HEALING
     // =========================================================
 
@@ -133,7 +240,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         currentHealth += amount;
         currentHealth = Mathf.Min(currentHealth, maxHealth);
 
-        healthBar.SetHealth(currentHealth);
+        if (healthBar != null)
+            healthBar.SetHealth(currentHealth);
 
         Debug.Log("Player healed. HP: " + currentHealth);
     }
@@ -185,8 +293,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private IEnumerator RespawnAfterDeath()
     {
-        yield return new WaitForSeconds(2f);
+        // "YOU DIED" -> fade to black -> respawn while black -> fade back in
+        DeathScreen.Play(RespawnNow);
+        yield break;
+    }
 
+    private void RespawnNow()
+    {
         if (CheckpointManager.Instance != null)
         {
             CheckpointManager.Instance.RespawnPlayer(gameObject);
@@ -202,7 +315,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private void ResetPlayerAfterRespawn()
     {
         currentHealth = maxHealth;
-        healthBar.SetHealth(currentHealth);
+        if (healthBar != null)
+            healthBar.SetHealth(currentHealth);
 
         isDead = false;
         isInvincible = false;
@@ -227,9 +341,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (thirdPersonController != null)
             thirdPersonController.enabled = true;
 
-        // Refill healing flask
-        if (healingFlaskSystem != null)
+        // Refill healing flask (not when dying in a boss fight: you keep what you had)
+        if (healingFlaskSystem != null && !CheckpointManager.KeepFlasksOnRespawn)
             healingFlaskSystem.RefillFlask();
+        CheckpointManager.KeepFlasksOnRespawn = false;
+
+        if (stamina != null)
+            stamina.Refill();
 
         Debug.Log("Player respawned at checkpoint.");
     }

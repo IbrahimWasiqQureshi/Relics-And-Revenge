@@ -1,46 +1,55 @@
 using UnityEngine;
 
-/// <summary>
-/// Put this on the player's sword hitbox (same object as WeaponDamage / SwordBloodEffect).
-/// On hitting an enemy it flashes the enemy and briefly freezes the game (hit stop).
-/// </summary>
-[RequireComponent(typeof(Collider))]
+// =====================================================================
+// SwordHitFeedback  =  how a landed hit FEELS (called by WeaponDamage)
+//
+//   - impact: a bright slash streak across the hit, hot sparks flying off
+//     the blade, a short light flash (ImpactFX)
+//   - the enemy's body briefly darkens red under the skin (subtle, not a
+//     white cartoon flash) - optional
+//   - hit stop: the game freezes for a few hundredths of a second
+//   - camera shake
+// Heavy attacks get a bigger version of everything.
+// =====================================================================
+
 public class SwordHitFeedback : MonoBehaviour
 {
-    [Header("Hit Flash")]
-    [SerializeField] private bool enableHitFlash = true;
+    [Header("Impact effect")]
+    [SerializeField] private bool enableImpact = true;
+    [SerializeField] private Color impactColor = new Color(1f, 0.72f, 0.42f);
+
+    [Header("Body tint (subtle)")]
+    [SerializeField] private bool enableHitFlash = false;
     [ColorUsage(false)]
-    [SerializeField] private Color flashColor = Color.white;
-    [Tooltip("How long the enemy stays flashed, in real seconds (not affected by hit stop).")]
-    [SerializeField, Min(0f)] private float flashDuration = 0.1f;
-    [Tooltip("Solid unlit material used for the flash. Leave the assigned one as is.")]
+    [SerializeField] private Color flashColor = new Color(0.55f, 0.08f, 0.05f);
+    [SerializeField, Min(0f)] private float flashDuration = 0.07f;
+    [Tooltip("Solid unlit material used for the tint.")]
     [SerializeField] private Material flashMaterial;
 
     [Header("Hit Stop")]
     [SerializeField] private bool enableHitStop = true;
-    [Tooltip("How long the game freezes, in real seconds.")]
     [SerializeField, Min(0f)] private float hitStopDuration = 0.07f;
-    [Tooltip("Game speed during the freeze. 0 = full freeze, 0.05 = near-freeze with a tiny bit of motion.")]
     [SerializeField, Range(0f, 1f)] private float hitStopTimeScale = 0.05f;
 
-    [Header("Targeting (should match WeaponDamage)")]
-    [SerializeField] private string targetTag = "Enemy";
-
-    private void OnTriggerEnter(Collider other)
+    public void OnHit(GameObject target, Vector3 point, Vector3 attackerPos, bool heavy)
     {
-        if (!other.CompareTag(targetTag)) return;
-
-        IDamageable damageable = other.GetComponentInParent<IDamageable>();
-        if (damageable == null) return;
-
-        if (enableHitFlash)
+        if (CameraShake.Instance != null)
         {
-            MonoBehaviour mb = damageable as MonoBehaviour;
-            GameObject target = mb != null ? mb.gameObject : other.gameObject;
-            HitFlashReceiver.Flash(target, flashMaterial, flashColor, flashDuration);
+            if (heavy) CameraShake.Instance.Shake(CameraShake.Instance.onHit.x * 1.8f, CameraShake.Instance.onHit.y * 1.4f);
+            else CameraShake.Instance.ShakeOnHit();
         }
 
+        if (enableImpact)
+        {
+            Vector3 dir = point - attackerPos;
+            dir.y = 0f;
+            ImpactFX.Spawn(point, dir, impactColor, heavy ? 1.45f : 1f);
+        }
+
+        if (enableHitFlash && flashMaterial != null && target != null)
+            HitFlashReceiver.Flash(target, flashMaterial, flashColor, flashDuration);
+
         if (enableHitStop)
-            HitStopManager.Trigger(hitStopDuration, hitStopTimeScale);
+            HitStopManager.Trigger(hitStopDuration * (heavy ? 1.6f : 1f), hitStopTimeScale);
     }
 }

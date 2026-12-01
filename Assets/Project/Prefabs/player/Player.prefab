@@ -9697,6 +9697,9 @@ GameObject:
   - component: {fileID: 5349002817676930594}
   - component: {fileID: 4157484028776014922}
   - component: {fileID: 8640903117460243515}
+  - component: {fileID: 3696510268295682891}
+  - component: {fileID: 5739093937717496998}
+  - component: {fileID: 6089175438163235412}
   m_Layer: 8
   m_Name: 'SwordHitbox '
   m_TagString: Untagged
@@ -9766,6 +9769,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDamage
   damage: 20
   targetTag: Enemy
+  sweep: 1
+  rehitDelay: 0.3
+  knockback: 0.45
 --- !u!54 &8640903117460243515
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -9793,6 +9799,62 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &3696510268295682891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5703801161535612987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3487616c5aabd414bb038247492fccaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwordBloodEffect
+  bloodPrefab: {fileID: 3298783640790515704, guid: 89c4e993be044b64b88dcda2d60fa7b1, type: 3}
+  cleanupDelay: 8
+  upwardBias: 0.35
+  spawnOffset: {x: 0, y: 0, z: 0}
+  perTargetCooldown: 0.35
+  targetTag: Enemy
+--- !u!114 &5739093937717496998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5703801161535612987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c177d353e3eb31c479bdf64b6d8bd225, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwordHitFeedback
+  enableImpact: 1
+  impactColor: {r: 1, g: 0.72, b: 0.42, a: 1}
+  enableHitFlash: 0
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashDuration: 0.1
+  flashMaterial: {fileID: 2100000, guid: f9077d445fb793f45b34c2421872763c, type: 2}
+  enableHitStop: 1
+  hitStopDuration: 0.07
+  hitStopTimeScale: 0.05
+--- !u!114 &6089175438163235412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5703801161535612987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91cf15f360d8b6f45bce8832657c2d6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwordClashSparks
+  sparks: {fileID: 1559216468072176890, guid: c483142edbf33dc4d9014c13724a0175, type: 3}
+  sparkOffset: {x: 0, y: 0, z: 0}
+  cooldown: 0.2
+  cleanupDelay: 3
+  enemyWeaponTag: EnemyWeapon
 --- !u!1 &5821859559626421071
 GameObject:
   m_ObjectHideFlags: 0
@@ -11260,6 +11322,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDamage
   damage: 5
   targetTag: Enemy
+  sweep: 1
+  rehitDelay: 0.3
+  knockback: 0.45
 --- !u!114 &2618183883465129399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11419,8 +11484,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 3
-  m_Size: {x: 0.66625893, y: 0.054863572, z: 0.8350531}
-  m_Center: {x: -0.0059202025, y: 0.004826451, z: -0.034202192}
+  m_Size: {x: 0.94681364, y: 0.054863572, z: 1.3956594}
+  m_Center: {x: 0.026159657, y: 0.0048264354, z: -0.015443696}
 --- !u!114 &1315063198574401947
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11428,11 +11493,16 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7124903172339727824}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7a8956ebb378b1489a25eb349b450f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShieldBlock
+  sparks: {fileID: 1559216468072176890, guid: c483142edbf33dc4d9014c13724a0175, type: 3}
+  sparkSize: 0.6
+  sparkOffset: {x: 0, y: 0, z: 0}
+  cleanupDelay: 1
+  enemyWeaponTag: EnemyWeapon
 --- !u!1 &7347046356996664640
 GameObject:
   m_ObjectHideFlags: 0
@@ -11677,6 +11747,8 @@ GameObject:
   - component: {fileID: 5682737898794143963}
   - component: {fileID: 1477846159278858435}
   - component: {fileID: 6568260888454001997}
+  - component: {fileID: 2237176757811811547}
+  - component: {fileID: 7492677624963751660}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -11765,6 +11837,9 @@ MonoBehaviour:
   SprintSpeed: 5.335
   RotationSmoothTime: 0.12
   SpeedChangeRate: 10
+  BlockRotationSpeed: 75
+  BlockMaxTurnAngle: 60
+  BlockFaceCameraSpeed: 900
   LockOnRotationSpeed: 12
   LockOnAnimationDampTime: 0.15
   LockOnCameraSpeed: 5
@@ -11958,7 +12033,106 @@ MonoBehaviour:
   isKicking: 0
   isAttacking: 0
   currentAttack: 0
+  lightAttackInterval: 0.8
+  comboResetTime: 1.3
+  attackInputBuffer: 0.35
+  lightAttackDuration: 1
+  holdTimeForHeavy: 0.3
+  heavyAttackTrigger: HeavyAttack
+  heavyDamageMultiplier: 1.75
+  heavyAnimationSpeed: 1.15
+  heavyAttackDuration: 1.45
+  heavyAfterLightDelay: 0.6
+  swordDamage: {fileID: 0}
+  attackTowardsCamera: 1
+  attackTurnSpeed: 1080
+  attackTurnWindow: 0.3
   attackMoveMultiplier: 0.5
+  dodgeKey: 308
+  dodgeOnlyWhenLockedOn: 0
+  dodgeInputBuffer: 0.2
+  dodgeCooldown: 0.08
+  diveSettings:
+    distance: 4.2
+    duration: 0.6
+    animationSpeed: 1.4
+    movementCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 2.6
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.35
+        value: 0.72
+        inSlope: 1.1
+        outSlope: 1.1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    iFrameStart: 0.05
+    iFrameEnd: 0.6
+  sideDiveDistanceMultiplier: 0.95
+  diveTurnTime: 0.07
+  backJumpSettings:
+    distance: 2.8
+    duration: 0.55
+    animationSpeed: 1.3
+    movementCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 2.2
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.5
+        value: 0.85
+        inSlope: 0.8
+        outSlope: 0.8
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    iFrameStart: 0
+    iFrameEnd: 0.45
+  lastDodge: 0
   isDodging: 0
 --- !u!114 &2087192794922151995
 MonoBehaviour:
@@ -11988,7 +12162,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   healthBar: {fileID: 0}
   maxHealth: 100
-  invincibleTime: 0.3
+  invincibleTime: 1
+  blockInvincibleTime: 1
+  blockRecoilTime: 0.7
   playerRenderer: {fileID: 8432879362599575544}
 --- !u!54 &1477846159278858435
 Rigidbody:
@@ -12037,6 +12213,58 @@ MonoBehaviour:
   flaskHoldPoint: {fileID: 3996495684625796645}
   flaskUI: {fileID: 0}
   flaskCountText: {fileID: 0}
+  flaskItemOverride: {fileID: 0}
+--- !u!114 &2237176757811811547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7702384016822518148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b04430aac27284db5974702732f1e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maxStamina: 100
+  regenPerSecond: 40
+  regenDelay: 0.8
+  regenWhileBlocking: 0.4
+  lightAttackCost: 15
+  heavyAttackCost: 25
+  dodgeCost: 20
+  jumpCost: 10
+  kickCost: 10
+  sprintCostPerSecond: 14
+  blockHitCost: 15
+  allowWithAnyStamina: 1
+  sprintResumeAt: 25
+  guardBreakWhenEmpty: 1
+  infiniteStamina: 0
+--- !u!114 &7492677624963751660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7702384016822518148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3f6cd01e926b774f8e47ad8b66ea2e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DetectionIndicatorUI
+  centerOnPlayer: 1
+  followOwner: 1
+  playerTag: Player
+  playerScreenHeight: 1
+  radius: 140
+  arcSize: {x: 150, y: 56}
+  lowColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.85}
+  highColor: {r: 1, g: 1, b: 1, a: 1}
+  alertColor: {r: 0.95, g: 0.1, b: 0.25, a: 1}
+  showThreshold: 0.02
+  fadeSpeed: 6
+  pulseSpeed: 8
 --- !u!1 &7759623959107204092
 GameObject:
   m_ObjectHideFlags: 0

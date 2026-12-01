@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569fa2fd737ebbb479d5534a1d51b29e, type: 3}
+  m_Name: Relic of Death
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: relic_of_death
+  displayName: Skull of the Last King
+  category: 3
+  icon: {fileID: 21300000, guid: 929345ea8e5723a4e8fab3eeefcb8ee5, type: 3}
+  iconColor: {r: 0.86, g: 0.72, b: 0.47, a: 1}
+  accentColor: {r: 0.62, g: 0.68, b: 0.58, a: 1}
+  typeLabel: Ancient Relic
+  tagsLabel: "Bound \xB7 Unique"
+  subtitle: "Relic of Death \xB7 Rank I"
+  description: Cold to the touch and lighter than it should be. The last king of
+    the dead kingdom wore it into his tomb.
+  stats:
+  - label: Relic weight
+    value: 2.0
+  - label: Attunement cost
+    value: 1 slot
+  effectText: Death's grip loosens once, when it matters most.
+  effectIcon: {fileID: 21300000, guid: 929345ea8e5723a4e8fab3eeefcb8ee5, type: 3}
+  effectColor: {r: 0.62, g: 0.68, b: 0.58, a: 1}
+  stackable: 0
+  maxStack: 99
+  showCount: 1
+  keepWhenEmpty: 0
+  equipSlot: 0
+  relicKingdom: Death

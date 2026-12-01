@@ -11,7 +11,7 @@ namespace StarterAssets
 {
     [RequireComponent(typeof(CharacterController))]
 #if ENABLE_INPUT_SYSTEM
-    [RequireComponent(typeof(PlayerInput))]
+    [RequireComponent(typeof(UnityEngine.InputSystem.PlayerInput))]
 #endif
     public class ThirdPersonController : MonoBehaviour
     {
@@ -29,6 +29,29 @@ namespace StarterAssets
         public float RotationSmoothTime = 0.12f;
 
         public float SpeedChangeRate = 10.0f;
+
+
+        // =========================================================
+        // BLOCKING
+        // =========================================================
+
+        [Header("Blocking")]
+
+        [Tooltip("How fast the player can turn while holding block, in degrees per second. 0 = cannot turn while blocking.")]
+        public float BlockRotationSpeed = 75f;
+
+        [Tooltip("Largest turn allowed away from the direction the player was facing when block started, in degrees. 0 = no limit.")]
+        public float BlockMaxTurnAngle = 60f;
+
+        [Tooltip("Not locked on: how fast the player turns to face the camera's direction while blocking (degrees/second).")]
+        public float BlockFaceCameraSpeed = 900f;
+
+        /// Turns the player to this yaw and keeps the movement direction in sync (used by attacks).
+        public void SetYaw(float yaw)
+        {
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            _targetRotation = yaw;
+        }
 
 
         // =========================================================
@@ -151,6 +174,8 @@ namespace StarterAssets
         private float _targetRotation;
 
         private float _rotationVelocity;
+        private bool _wasBlocking;
+        private float _blockStartYaw;
 
         private float _verticalVelocity;
 
@@ -192,7 +217,7 @@ namespace StarterAssets
         // =========================================================
 
 #if ENABLE_INPUT_SYSTEM
-        private PlayerInput _playerInput;
+        private UnityEngine.InputSystem.PlayerInput _playerInput;
 #endif
 
         private Animator _animator;
@@ -299,7 +324,7 @@ private LockOnManager lockOnManager;
 
 #if ENABLE_INPUT_SYSTEM
             _playerInput =
-                GetComponent<PlayerInput>();
+                GetComponent<UnityEngine.InputSystem.PlayerInput>();
 #else
             Debug.LogError(
                 "Starter Assets package is missing dependencies."
@@ -457,13 +482,16 @@ private void CameraRotation()
                         ? 1.0f
                         : Time.deltaTime;
 
+                // Settings > Controls: sensitivity and invert Y
+                float sens = IsCurrentDeviceMouse ? GameSettings.LookSensitivity : GameSettings.PadSensitivity;
+
                 _cinemachineTargetYaw +=
                     _input.look.x *
-                    deltaTimeMultiplier;
+                    deltaTimeMultiplier * sens;
 
                 _cinemachineTargetPitch +=
                     _input.look.y *
-                    deltaTimeMultiplier;
+                    deltaTimeMultiplier * sens * (GameSettings.InvertY ? -1f : 1f);
             }
 
             _cinemachineTargetYaw =
@@ -668,6 +696,21 @@ private void LockOnCameraRotation()
             // OTHER ACTION LOCKS
             // =====================================================
 
+            if (!playerController.isBlocking)
+            {
+                _wasBlocking = false;
+            }
+
+            if (playerController.isBlocking &&
+                !playerController.isEquipping &&
+                !playerController.isKicking &&
+                !playerController.isDodging)
+            {
+                RotateWhileBlocking();
+
+                return;
+            }
+
             if (playerController.isEquipping ||
                 playerController.isBlocking ||
                 playerController.isKicking ||
@@ -698,13 +741,135 @@ private void LockOnCameraRotation()
 
 
         // =========================================================
+        // ROTATE WHILE BLOCKING
+        // =========================================================
+        //
+        // The player stays in place while blocking but can turn a little
+        // (A / D, or toward the lock-on target) so they can face enemies
+        // on their left or right. Speed and angle are set in the Inspector.
+        //
+
+        private void RotateWhileBlocking()
+        {
+            if (!_wasBlocking)
+            {
+                _wasBlocking = true;
+
+                _blockStartYaw = transform.eulerAngles.y;
+            }
+
+            if (BlockRotationSpeed <= 0f)
+                return;
+
+            float currentYaw = transform.eulerAngles.y;
+
+            float newYaw = currentYaw;
+
+            if (IsLockedOn())
+            {
+                Transform target =
+                    lockOnManager.currentTarget.targetPoint != null
+                        ? lockOnManager.currentTarget.targetPoint
+                        : lockOnManager.currentTarget.transform;
+
+                Vector3 direction =
+                    target.position - transform.position;
+
+                direction.y = 0f;
+
+                if (direction.sqrMagnitude < 0.001f)
+                    return;
+
+                float targetYaw =
+                    Mathf.Atan2(direction.x, direction.z) *
+                    Mathf.Rad2Deg;
+
+                newYaw =
+                    Mathf.MoveTowardsAngle(
+                        currentYaw,
+                        targetYaw,
+                        BlockRotationSpeed * Time.deltaTime
+                    );
+            }
+            else
+            {
+                // not locked on: block towards where the camera is looking
+                float cameraYaw = _mainCamera.transform.eulerAngles.y;
+                float faced = Mathf.MoveTowardsAngle(currentYaw, cameraYaw, BlockFaceCameraSpeed * Time.deltaTime);
+                transform.rotation = Quaternion.Euler(0f, faced, 0f);
+                _targetRotation = faced;
+                _blockStartYaw = faced;
+                return;
+            }
+
+            if (BlockMaxTurnAngle > 0f)
+            {
+                float offset =
+                    Mathf.DeltaAngle(
+                        _blockStartYaw,
+                        newYaw
+                    );
+
+                offset =
+                    Mathf.Clamp(
+                        offset,
+                        -BlockMaxTurnAngle,
+                        BlockMaxTurnAngle
+                    );
+
+                newYaw = _blockStartYaw + offset;
+            }
+
+            transform.rotation =
+                Quaternion.Euler(
+                    0f,
+                    newYaw,
+                    0f
+                );
+
+            // Keep the movement direction in sync so nothing snaps when block ends
+            _targetRotation = newYaw;
+        }
+
+
+        // =========================================================
         // NORMAL MOVEMENT
         // =========================================================
+
+        // =========================================================
+        // STAMINA (PlayerStamina)
+        // =========================================================
+
+        private PlayerStamina _stamina;
+
+        private PlayerStamina Stamina
+        {
+            get
+            {
+                if (_stamina == null) _stamina = GetComponent<PlayerStamina>();
+                return _stamina;
+            }
+        }
+
+        /// Sprint only while there is stamina left.
+        private bool SprintAllowed()
+        {
+            return _input.sprint && (Stamina == null || Stamina.CanSprint);
+        }
+
+        /// Jumping costs stamina (spent here when the jump really starts).
+        private bool JumpStaminaOk()
+        {
+            if (Stamina == null) return true;
+            if (Stamina.TrySpend(Stamina.jumpCost)) return true;
+            _input.jump = false;
+            return false;
+        }
 
         private void MoveNormally()
         {
             float targetSpeed =
-                _input.sprint
+                SprintAllowed()
                     ? SprintSpeed
                     : MoveSpeed;
 
@@ -932,7 +1097,7 @@ private void MoveWhileLockedOn()
             // -----------------------------------------------------
 
             float targetSpeed =
-                _input.sprint
+                SprintAllowed()
                     ? SprintSpeed
                     : MoveSpeed;
 
@@ -1161,7 +1326,9 @@ private void MoveWhileLockedOn()
                 if (_input.jump &&
                     _jumpTimeoutDelta <= 0f &&
                     !playerController.isBlocking &&
-                    !playerController.isAttacking)
+                    !playerController.isAttacking &&
+                    !playerController.isDodging &&
+                    JumpStaminaOk())
                 {
                     _verticalVelocity =
                         Mathf.Sqrt(
@@ -1228,10 +1395,29 @@ private void MoveWhileLockedOn()
         // DODGE
         // =========================================================
 
-public void PerformDodge(
+        // Old signature, kept so nothing else breaks: straight line, linear speed.
+        public void PerformDodge(
             Vector3 direction,
             float distance,
             float duration)
+        {
+            PerformDodge(direction, direction, distance, duration, null, 0f);
+        }
+
+        // Bloodborne-style dodge movement.
+        //   moveDirection  - where the player travels
+        //   faceDirection  - where the player turns to face (zero = keep facing)
+        //   distance       - total metres travelled
+        //   duration       - seconds the movement lasts
+        //   curve          - distance covered over time (0-1 on both axes)
+        //   turnTime       - seconds to turn into faceDirection
+        public void PerformDodge(
+            Vector3 moveDirection,
+            Vector3 faceDirection,
+            float distance,
+            float duration,
+            AnimationCurve curve,
+            float turnTime)
         {
             if (_dodgeCoroutine != null)
             {
@@ -1241,9 +1427,12 @@ public void PerformDodge(
             _dodgeCoroutine =
                 StartCoroutine(
                     DodgeMovement(
-                        direction,
+                        moveDirection,
+                        faceDirection,
                         distance,
-                        duration
+                        duration,
+                        curve,
+                        turnTime
                     )
                 );
         }
@@ -1269,93 +1458,85 @@ public void PerformDodge(
         }
 
 
-private IEnumerator DodgeMovement(
-            Vector3 direction,
+        private IEnumerator DodgeMovement(
+            Vector3 moveDirection,
+            Vector3 faceDirection,
             float distance,
-            float duration)
+            float duration,
+            AnimationCurve curve,
+            float turnTime)
         {
+            moveDirection.y = 0f;
+            Vector3 dodgeDirection = moveDirection.sqrMagnitude > 0.0001f
+                ? moveDirection.normalized
+                : transform.forward;
+
+            faceDirection.y = 0f;
+            bool turn = faceDirection.sqrMagnitude > 0.0001f;
+
+            Quaternion startRotation = transform.rotation;
+            Quaternion targetRotation = turn
+                ? Quaternion.LookRotation(faceDirection.normalized, Vector3.up)
+                : startRotation;
+
+            bool useCurve = curve != null && curve.length > 0;
+
+            if (duration <= 0f)
+                duration = 0.01f;
+
             float elapsed = 0f;
+            float previousProgress = 0f;
 
-
-            Vector3 dodgeDirection =
-                direction.normalized;
-
-
-            // Keep rolling only while isDodging is still true and
-            // we're inside the intended window - if PlayerController
-            // cancels the roll early (e.g. got hit), this coroutine
-            // is also stopped directly via StopDodge(), but the
-            // isDodging check is a second safety net.
+            // Keep going only while isDodging is still true - if the player
+            // gets hit, PlayerController cancels the dodge and StopDodge()
+            // ends this coroutine.
             while (elapsed < duration &&
                    playerController != null &&
                    playerController.isDodging)
             {
-                float speed =
-                    distance / duration;
+                // Advance first, so the very first frame already moves:
+                // that's what gives the dodge its explosive start.
+                elapsed += Time.deltaTime;
 
+                float t = Mathf.Clamp01(elapsed / duration);
 
-                Vector3 horizontalMove =
-                    dodgeDirection *
-                    speed *
-                    Time.deltaTime;
+                float progress = useCurve ? curve.Evaluate(t) : t;
 
+                float step = (progress - previousProgress) * distance;
 
-                // Dodging only ever starts while Grounded (gated in
-                // PlayerController.Dodge()), and it's a ground roll,
-                // not a jump - so while grounded we stick to the
-                // floor with the same small constant value
-                // JumpAndGravity() uses (-2f), instead of trusting
-                // the accumulated _verticalVelocity outright.
-                // If we do end up airborne mid-roll (e.g. rolling
-                // off a ledge), fall back to the real vertical
-                // velocity so the player still falls naturally.
-                float verticalSpeed =
-                    Grounded
-                        ? -2f
-                        : _verticalVelocity;
+                previousProgress = progress;
 
-                Vector3 verticalMove =
-                    Vector3.up *
-                    verticalSpeed *
-                    Time.deltaTime;
+                // Smooth turn into the dodge direction (no one-frame snap).
+                if (turn)
+                {
+                    float r = turnTime <= 0f ? 1f : Mathf.Clamp01(elapsed / turnTime);
 
+                    transform.rotation = Quaternion.Slerp(
+                        startRotation,
+                        targetRotation,
+                        Mathf.SmoothStep(0f, 1f, r));
+                }
+
+                // Stick to the floor while grounded; fall naturally if the
+                // dodge carries the player off a ledge.
+                float verticalSpeed = Grounded ? -2f : _verticalVelocity;
 
                 _controller.Move(
-                    horizontalMove +
-                    verticalMove
-                );
-
-
-                elapsed +=
-                    Time.deltaTime;
-
+                    dodgeDirection * step +
+                    Vector3.up * verticalSpeed * Time.deltaTime);
 
                 yield return null;
             }
 
+            // Continue from the new facing so normal movement doesn't
+            // swing the character back to the old direction.
+            _targetRotation = transform.eulerAngles.y;
+            _rotationVelocity = 0f;
 
-            // =====================================================
-            // HAND CONTROL BACK IMMEDIATELY
-            //
-            // The "Standing Dive Forward" clip has its own
-            // ResetDodge() animation event baked in near the very
-            // end (~1s in), well after the roll's actual translation
-            // (this duration, ~0.7s) and even after the Animator's
-            // own exit transition out of the dive state (~0.75s).
-            // Waiting for that event left isDodging (and therefore
-            // all movement/input) locked for an extra ~0.3-0.5s
-            // after the character had already stopped moving -
-            // which is what read as the player getting stuck/
-            // sinking after the roll. Resetting it here as soon as
-            // this coroutine's own roll duration completes keeps
-            // control handed back in sync with the movement instead.
-            // The animation event still fires later too, but that's
-            // harmless - isDodging is already false by then.
             if (playerController != null)
             {
                 playerController.ResetDodge();
             }
-
 
             _dodgeCoroutine = null;
         }

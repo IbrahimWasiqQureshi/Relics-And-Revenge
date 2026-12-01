@@ -3,6 +3,11 @@ using UnityEngine.AI;
 
 public class NPCController : MonoBehaviour
 {
+    /// Fired when this NPC is hit. bool = hit by the player (not by an enemy).
+    public event System.Action<NPCController, bool> Hit;
+    /// Fired when this NPC dies. bool = killed by the player.
+    public event System.Action<NPCController, bool> Died;
+
     [Header("Patrol Points")]
     [SerializeField] private Transform[] patrolPoints;
 
@@ -143,11 +148,16 @@ public class NPCController : MonoBehaviour
         if (dead || !IsValidWeapon(weapon))
             return;
 
+        bool byPlayer = IsPlayerWeapon(weapon);
+
         hitCount++;
+
+        if (Hit != null) Hit(this, byPlayer);
 
         if (hitCount >= hitsToDie)
         {
             Die();
+            if (Died != null) Died(this, byPlayer);
             return;
         }
 
@@ -157,10 +167,26 @@ public class NPCController : MonoBehaviour
         }
     }
 
+    /// True if the weapon belongs to the player (listed, or on any object tagged Player, e.g. Player 2).
+    private bool IsPlayerWeapon(WeaponCollider weapon)
+    {
+        if (weapon == null) return false;
+
+        if (playerWeaponColliders != null)
+            foreach (WeaponCollider w in playerWeaponColliders)
+                if (w == weapon) return true;
+
+        return weapon.transform.root.CompareTag("Player");
+    }
+
     private bool IsValidWeapon(WeaponCollider weapon)
     {
         if (weapon == null)
             return false;
+
+        if (weapon.transform.root.CompareTag("Player"))
+            return true;
+
 
         if (playerWeaponColliders != null)
         {

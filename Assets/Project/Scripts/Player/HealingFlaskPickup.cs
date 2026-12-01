@@ -37,7 +37,7 @@ public class HealingFlaskPickup : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(pickupKey))
+        if (GameInput.Down(pickupKey, Act.Interact))
         {
             flaskSystem.PickUpFlask();
             HidePrompt();

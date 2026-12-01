@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecdaa7558b5a76e44b8447cb91eafba1, type: 3}
+  m_Name: ChapterBook
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterBook
+  chapters:
+  - number: I
+    title: The Lord Commander
+    region: The Villain's Castle
+    story: 'Twenty years ago, the Lord Commander''s army burned your village and
+      everyone you loved. You escaped through the flames. Now you know only one thing:
+      you want revenge.'
+    description: He waits in the temple at the top of the castle. Fight your way
+      up and kill him.
+    objectives:
+    - id: reach_temple
+      text: Reach the temple at the top of the castle
+      isOrder: 0
+    - id: kill_commander
+      text: Kill the Lord Commander who destroyed your village
+      isOrder: 0
+    - id: 
+      text: Kill anyone who comes in your way
+      isOrder: 1
+    rewards: Vengeance

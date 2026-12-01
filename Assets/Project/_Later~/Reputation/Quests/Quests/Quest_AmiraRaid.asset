@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e618a96489a2c824ca8f221acf940a38, type: 3}
+  m_Name: Quest_AmiraRaid
+  m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  id: lvl1_amira_raid
+  title: Amira's House
+  type: 0
+  offerText: Warrior! Please - the conqueror's guards are tearing my house apart!
+    My children are hiding inside. You look like you can fight... will you drive
+    them out?
+  acceptReply: Thank you! They're right outside - hurry!
+  declineReply: ...Then go. I'll pray someone braver walks by.
+  inProgressText: They're still here! Please, stop them!
+  completeText: They're gone... you saved my family. Take these coins - and if you
+    ever need help in a fight, I won't run away.
+  afterCompleteText: My children talk about you every night, warrior.
+  failText: My house... everything is gone.
+  rewardCoins: 75
+  rewardReputation: 20
+  declinePenalty: -8
+  failPenalty: -12
+  timeLimit: 180
+  raiderCount: 3
+  requiredItem: {fileID: 0}
+  requiredAmount: 1

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e618a96489a2c824ca8f221acf940a38, type: 3}
+  m_Name: Quest_TariqSatchel
+  m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  id: lvl1_tariq_satchel
+  title: Tariq's Satchel
+  type: 1
+  offerText: You there! The guards chased me through the square and I dropped my
+    satchel. Everything I own is in it. Bring it back and I'll pay you well.
+  acceptReply: Bless you! I lost it somewhere back along the road. Look for a grain
+    sack.
+  declineReply: Hmph. Too important to help a poor man, are you?
+  inProgressText: Any luck finding my satchel?
+  completeText: My satchel! You're a good soul. Here - coins, as promised. If trouble
+    finds you, I'll have your back.
+  afterCompleteText: Good to see you again, friend.
+  failText: Forget it. It's gone.
+  rewardCoins: 50
+  rewardReputation: 15
+  declinePenalty: -5
+  failPenalty: -10
+  timeLimit: 0
+  raiderCount: 3
+  requiredItem: {fileID: 11400000, guid: 0a3b0e5d289e90e42935106ff9d4af34, type: 2}
+  requiredAmount: 1

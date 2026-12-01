@@ -1041,7 +1041,6 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 4
     m_NumAlphaKeys: 2
-  smoothSpeed: 0.4
   canvasGroup: {fileID: 167647678540438290}
   hideDelay: 20
 --- !u!1 &1937191033521412421
@@ -2381,6 +2380,7 @@ GameObject:
   - component: {fileID: 4666360694063553845}
   - component: {fileID: 7207266574450747568}
   - component: {fileID: 5931080389925500985}
+  - component: {fileID: 2685656409262287581}
   m_Layer: 0
   m_Name: Knight
   m_TagString: Enemy
@@ -2445,6 +2445,16 @@ MonoBehaviour:
   detectionRange: 10
   attackRange: 1.95
   attackCooldown: 2
+  returnDistance: 0.5
+  facePlayerSpeed: 8
+  moveSpeed: 0.9
+  walkAnimNaturalSpeed: 0.39
+  stopDistance: 1.5
+  repathInterval: 0.2
+  destroyAfterDeath: 3
+  knockbackDistance: 1.2
+  knockbackDuration: 0.2
+  hitStunTime: 0.8
 --- !u!195 &8831172488120035985
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -2531,8 +2541,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthKnight
   maxHealth: 100
   healthBar: {fileID: 575851926465083336}
-  animator: {fileID: 5525159706634645983}
-  destroyAfter: 5
+--- !u!114 &2685656409262287581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5770188150886704637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7acbc35cf6e938545945949e5dbfcee7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyLoot
+  chronisMin: 25
+  chronisMax: 45
+  coinPieces: 3
+  flawlessMultiplier: 2
+  engageDistance: 15
+  vialDropChance: 0.4
+  coinPrefab: {fileID: 0}
+  vialPrefab: {fileID: 0}
 --- !u!1 &5974614755409957286
 GameObject:
   m_ObjectHideFlags: 0

@@ -115,6 +115,7 @@ GameObject:
   - component: {fileID: 6593097774829129248}
   - component: {fileID: 2005847858051758434}
   - component: {fileID: 5721148733578102037}
+  - component: {fileID: 2134074803019526531}
   m_Layer: 6
   m_Name: Castle Guard
   m_TagString: Enemy
@@ -302,6 +303,26 @@ MonoBehaviour:
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 1, g: 0.1, b: 0.1, a: 1}
   outlineWidth: 0.002
+--- !u!114 &2134074803019526531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428027392722945472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7acbc35cf6e938545945949e5dbfcee7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyLoot
+  chronisMin: 15
+  chronisMax: 30
+  coinPieces: 3
+  flawlessMultiplier: 2
+  engageDistance: 15
+  vialDropChance: 0.3
+  coinPrefab: {fileID: 0}
+  vialPrefab: {fileID: 0}
 --- !u!1 &880137187636626593
 GameObject:
   m_ObjectHideFlags: 0

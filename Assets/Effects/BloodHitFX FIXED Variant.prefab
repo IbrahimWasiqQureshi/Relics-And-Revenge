@@ -14,7 +14,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 438610421890458652, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: InitialModule.startSize.scalar
-      value: 0.01
+      value: 0.005
+      objectReference: {fileID: 0}
+    - target: {fileID: 438610421890458652, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSpeed.scalar
+      value: 5.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 438610421890458652, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSpeed.minScalar
+      value: 2.4
       objectReference: {fileID: 0}
     - target: {fileID: 438610421890458652, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: InitialModule.startSize.minMaxState
@@ -27,6 +35,14 @@ PrefabInstance:
     - target: {fileID: 438610421890458652, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: InitialModule.startSizeZ.minMaxState
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 438610421890458652, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
+      value: 9.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 438610421890458652, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.minScalar
+      value: 5.6
       objectReference: {fileID: 0}
     - target: {fileID: 1324813970299621242, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: m_Name
@@ -38,7 +54,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1578801521174321507, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: InitialModule.startSize.scalar
-      value: 0.02
+      value: 0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 1578801521174321507, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSpeed.scalar
+      value: 4.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1578801521174321507, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSpeed.minScalar
+      value: 1.8000001
       objectReference: {fileID: 0}
     - target: {fileID: 1578801521174321507, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: InitialModule.startSize.minMaxState
@@ -52,9 +76,25 @@ PrefabInstance:
       propertyPath: InitialModule.startSizeZ.minMaxState
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1578801521174321507, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 1578801521174321507, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.minScalar
+      value: 17.5
+      objectReference: {fileID: 0}
     - target: {fileID: 2000957357748418448, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: looping
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2000957357748418448, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 2000957357748418448, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSize.minScalar
+      value: 0.15
       objectReference: {fileID: 0}
     - target: {fileID: 2000957357748418448, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: InitialModule.startSizeY.minMaxState
@@ -139,6 +179,22 @@ PrefabInstance:
     - target: {fileID: 8111798126371338087, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: looping
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111798126371338087, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111798126371338087, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSpeed.scalar
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111798126371338087, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSize.minScalar
+      value: 0.175
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111798126371338087, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
+      propertyPath: InitialModule.startSpeed.minScalar
+      value: 0.120000005
       objectReference: {fileID: 0}
     - target: {fileID: 8111798126371338087, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: InitialModule.startSizeY.minMaxState

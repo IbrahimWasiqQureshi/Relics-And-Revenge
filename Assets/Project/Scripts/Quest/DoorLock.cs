@@ -36,7 +36,7 @@ public class DoorLock : MonoBehaviour
 
         if (Vector3.Distance(player.position, closest) > interactRange) return;
 
-        if (!KeyPickup.HasKey)
+        if (!KeyPickup.PlayerHasKey())
         {
             GamePrompt.Show(lockedText);
             return;
@@ -44,7 +44,7 @@ public class DoorLock : MonoBehaviour
 
         GamePrompt.Show(openText);
 
-        if (Input.GetKeyDown(openKey))
+        if (GameInput.Down(openKey, Act.Interact))
         {
             opened = true;
             StartCoroutine(OpenDoor());

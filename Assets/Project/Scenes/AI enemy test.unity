@@ -659,11 +659,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1184739607099318725, guid: eb9adcc34957b6a4e9fdb6bd417122c6, type: 3}
       propertyPath: m_fontSize
-      value: 32
+      value: 34
       objectReference: {fileID: 0}
     - target: {fileID: 1184739607099318725, guid: eb9adcc34957b6a4e9fdb6bd417122c6, type: 3}
       propertyPath: m_fontSizeBase
-      value: 32
+      value: 34
       objectReference: {fileID: 0}
     - target: {fileID: 1184739607099318725, guid: eb9adcc34957b6a4e9fdb6bd417122c6, type: 3}
       propertyPath: m_VerticalAlignment
