@@ -19,6 +19,10 @@ public class HealingFlaskSystem : MonoBehaviour
     [SerializeField] private GameObject flaskUI;
     [SerializeField] private TMP_Text flaskCountText;
 
+    [Header("Inventory")]
+    [Tooltip("Leave empty to use Inventory Settings > Healing Flask.")]
+    [SerializeField] private ItemData flaskItemOverride;
+
     private int currentFlasks;
     private bool hasFlask = false;
     private bool isDrinking = false;
@@ -40,18 +44,42 @@ public class HealingFlaskSystem : MonoBehaviour
         hasFlask = false;
         isDrinking = false;
 
+        // INVENTORY: the flask was already picked up (earlier, or in another level)
+        ItemData flaskItem = FlaskItem();
+
+        if (flaskItem != null && PlayerInventory.Instance.Has(flaskItem))
+        {
+            hasFlask = true;
+            currentFlasks = Mathf.Clamp(PlayerInventory.Instance.GetCount(flaskItem), 0, maxFlasks);
+        }
+
         if (flaskUI != null)
-            flaskUI.SetActive(false);
+            flaskUI.SetActive(hasFlask);
 
         UpdateFlaskUI();
     }
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Q))
+        // the gameplay HUD's quick slots use the flask when it is there
+        if (QuickSlotHUD.Active != null)
+            return;
+
+        if (GameInput.Down(KeyCode.Q, Act.UseItem))
         {
             TryDrinkFlask();
         }
+    }
+
+    /// Drink from the flask (called by the HUD quick slots). Returns true if drinking started.
+    public bool UseFlask()
+    {
+        if (!enabled)
+            return false;
+
+        bool before = isDrinking;
+        TryDrinkFlask();
+        return !before && isDrinking;
     }
 
     public void InterruptHealing()
@@ -97,6 +125,10 @@ public class HealingFlaskSystem : MonoBehaviour
             flaskUI.SetActive(true);
 
         UpdateFlaskUI();
+
+        ItemData flaskItem = FlaskItem();
+        if (flaskItem != null)
+            PickupNotice.Show(flaskItem, 1);
 
         Debug.Log("Healing Flask picked up! Uses: " + currentFlasks);
     }
@@ -275,13 +307,52 @@ public class HealingFlaskSystem : MonoBehaviour
             // Displays: x0, x1, x2, x3
             flaskCountText.text = "x" + currentFlasks.ToString();
         }
+
+        // INVENTORY: the satchel shows the flask with its charges left
+        ItemData flaskItem = FlaskItem();
+
+        if (hasFlask && flaskItem != null)
+            PlayerInventory.Instance.SetCount(flaskItem, currentFlasks);
+    }
+
+    /// The Healing Flask item (Inventory Settings > Healing Flask).
+    private ItemData FlaskItem()
+    {
+        if (flaskItemOverride != null)
+            return flaskItemOverride;
+
+        InventorySettings s = PlayerInventory.Instance.Settings;
+        return s != null ? s.healingFlask : null;
     }
 
     // =========================================================
     // CHECKPOINT REFILL
     // =========================================================
 
-    public void RefillFlask()
+    /// Maximum flask charges (upgradeable at the merchant).
+    public int GetMaxFlasks()
+    {
+        return maxFlasks;
+    }
+
+    /// +amount max charges; also gives the new charges so the upgrade is usable right away.
+    public void IncreaseMaxFlasks(int amount)
+    {
+        maxFlasks += amount;
+        if (hasFlask) currentFlasks = Mathf.Min(currentFlasks + amount, maxFlasks);
+        UpdateFlaskUI();
+    }
+
+    /// Used by the save system.
+    public void SetMaxFlasks(int value)
+    {
+        maxFlasks = Mathf.Max(1, value);
+        currentFlasks = Mathf.Min(currentFlasks, maxFlasks);
+        UpdateFlaskUI();
+    }
+
+    
+public void RefillFlask()
     {
         if (!hasFlask)
             return;

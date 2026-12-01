@@ -36,21 +36,12 @@ public class SwordBloodEffect : MonoBehaviour
         attacker = transform.root;
     }
 
-    private void OnTriggerEnter(Collider other)
+    /// Called by WeaponDamage for every landed hit.
+    public void SpawnAt(Transform target, Vector3 point)
     {
-        if (bloodPrefab == null) return;
-        if (!other.CompareTag(targetTag)) return;
-
-        // Only count real hits (same rule WeaponDamage uses to deal damage)
-        IDamageable damageable = other.GetComponentInParent<IDamageable>();
-        if (damageable == null) return;
-
-        MonoBehaviour mb = damageable as MonoBehaviour;
-        Transform target = mb != null ? mb.transform : other.transform.root;
-
+        if (bloodPrefab == null || target == null) return;
         if (!CanSpawnFor(target)) return;
-
-        Vector3 point = GetContactPoint(other) + spawnOffset;
+        point += spawnOffset;
 
         // Spray away from the attacker, with a slight upward bias
         Vector3 dir = point - attacker.position;

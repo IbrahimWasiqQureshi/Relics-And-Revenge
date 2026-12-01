@@ -52,6 +52,8 @@ public class CameraShake : MonoBehaviour
 
     public void Shake(float power, float time)
     {
+        power *= GameSettings.CameraShake;   // Settings > Gameplay
+        if (power <= 0.001f) return;
         if (!FindNoise()) return;
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(DoShake(power, time));

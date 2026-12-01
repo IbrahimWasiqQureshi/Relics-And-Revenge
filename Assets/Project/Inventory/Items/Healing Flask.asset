@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569fa2fd737ebbb479d5534a1d51b29e, type: 3}
+  m_Name: Healing Flask
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: healing_flask
+  displayName: Healing Flask
+  category: 2
+  icon: {fileID: 21300000, guid: 8e5c47ed6ccde9c4aa4eb88741930de8, type: 3}
+  iconColor: {r: 0.86, g: 0.72, b: 0.47, a: 1}
+  accentColor: {r: 0.78, g: 0.3, b: 0.22, a: 1}
+  typeLabel: Consumable
+  tagsLabel: Refillable
+  subtitle: Drink with Q (sword sheathed)
+  description: A stoppered flask of warm red draught. Each sip closes wounds; the
+    shrines fill it again.
+  stats:
+  - label: Restores health
+    value: +35
+  - label: Charges
+    value: 3
+  effectText: Refills when you rest at a checkpoint.
+  effectIcon: {fileID: 21300000, guid: d40e910214f70a44dbc6c42e5c6bc128, type: 3}
+  effectColor: {r: 0.86, g: 0.55, b: 0.3, a: 1}
+  stackable: 1
+  maxStack: 99
+  showCount: 1
+  keepWhenEmpty: 1
+  quickUse: 1
+  equipSlot: 0
+  relicKingdom: 

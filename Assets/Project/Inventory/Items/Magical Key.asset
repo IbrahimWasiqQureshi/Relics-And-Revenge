@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569fa2fd737ebbb479d5534a1d51b29e, type: 3}
+  m_Name: Magical Key
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: magical_key
+  displayName: Magical Key
+  category: 2
+  icon: {fileID: 21300000, guid: 76f7e9b42af1a634b99d93841dab3691, type: 3}
+  iconColor: {r: 0.86, g: 0.72, b: 0.47, a: 1}
+  accentColor: {r: 0.76, g: 0.6, b: 0.34, a: 1}
+  typeLabel: Key Item
+  tagsLabel: "Bound \xB7 Unique"
+  subtitle: Taken from the temple's guardian
+  description: A key that hums faintly in the hand. It was made for one door only,
+    deep in the Sun Temple.
+  stats: []
+  effectText: 
+  effectIcon: {fileID: 0}
+  effectColor: {r: 0.8, g: 0.22, b: 0.2, a: 1}
+  stackable: 0
+  maxStack: 99
+  showCount: 1
+  keepWhenEmpty: 0
+  equipSlot: 0
+  relicKingdom: 
