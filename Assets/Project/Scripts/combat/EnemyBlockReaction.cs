@@ -50,6 +50,15 @@ public class EnemyBlockReaction : MonoBehaviour
             return;
         }
 
+        // The RL (AI-brain) copy of the boss has its own controller class
+        BossRL.BossControllerRL bossRL = anim.GetComponent<BossRL.BossControllerRL>();
+
+        if (bossRL != null)
+        {
+            bossRL.NotifyBlocked();
+            return;
+        }
+
         EnemyBlockReaction reaction = anim.GetComponent<EnemyBlockReaction>();
         if (reaction == null)
             reaction = anim.gameObject.AddComponent<EnemyBlockReaction>();

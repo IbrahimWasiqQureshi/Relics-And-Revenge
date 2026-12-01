@@ -10,6 +10,7 @@ public class KeyPickup : MonoBehaviour
     [SerializeField] private string promptText = "Press G to pick up the magical key";
 
     private BossHealth boss;
+    private LordCommanderBoss lordCommander;
     private Renderer[] renderers;
     private Transform player;
     private bool dropped;
@@ -18,6 +19,7 @@ public class KeyPickup : MonoBehaviour
     {
         HasKey = false;
         boss = GetComponentInParent<BossHealth>();
+        lordCommander = GetComponentInParent<LordCommanderBoss>();
         renderers = GetComponentsInChildren<Renderer>();
     }
 
@@ -25,7 +27,7 @@ public class KeyPickup : MonoBehaviour
     {
         if (!dropped)
         {
-            if (boss != null && boss.IsDead)
+            if ((boss != null && boss.IsDead) || (lordCommander != null && lordCommander.IsDead))
             {
                 Drop();
             }
@@ -47,12 +49,31 @@ public class KeyPickup : MonoBehaviour
         {
             GamePrompt.Show(promptText);
 
-            if (Input.GetKeyDown(pickupKey))
+            if (GameInput.Down(pickupKey, Act.Interact))
             {
                 HasKey = true;
+
+                // INVENTORY: the key goes into the satchel
+                InventorySettings s = PlayerInventory.Instance.Settings;
+                if (s != null && s.magicalKey != null)
+                {
+                    PlayerInventory.Instance.Add(s.magicalKey, 1);
+                    PickupNotice.Show(s.magicalKey, 1);
+                }
+
                 Destroy(gameObject);
             }
         }
+    }
+
+    /// True if the key was picked up (also counts a key carried in the inventory).
+    public static bool PlayerHasKey()
+    {
+        if (HasKey)
+            return true;
+
+        InventorySettings s = PlayerInventory.Instance.Settings;
+        return s != null && s.magicalKey != null && PlayerInventory.Instance.Has(s.magicalKey);
     }
 
     private void Drop()

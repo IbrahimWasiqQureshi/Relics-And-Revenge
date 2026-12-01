@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b9181b2538fbeb46af4cdbff50544c9, type: 3}
+  m_Name: Inventory Settings
+  m_EditorClassIdentifier: Assembly-CSharp::InventorySettings
+  capacity: 40
+  startingLevel: 1
+  startingEchoes: 0
+  startingItems:
+  - item: {fileID: 11400000, guid: 0ce0190190eab8c419ceef490ff45d4b, type: 2}
+    count: 1
+    equipped: 1
+  - item: {fileID: 11400000, guid: 54c16494b7b41924a9c011a76eca1b14, type: 2}
+    count: 1
+    equipped: 1
+  relicsOfTheFive:
+  - {fileID: 11400000, guid: c0c08e9ce32a4a14fb8cb584650449a4, type: 2}
+  - {fileID: 11400000, guid: fd81bebaa3ede0d48a9fe20eb9333ec3, type: 2}
+  - {fileID: 11400000, guid: 16e5da457c034fa4cb5fd65cff223ff7, type: 2}
+  - {fileID: 11400000, guid: c9d211d1d14e9ee42b4e0d1166eea2ad, type: 2}
+  - {fileID: 11400000, guid: 3b349718cc0073a4f82f7f5553f5a5d3, type: 2}
+  relicAttunementSlots: 1
+  healingFlask: {fileID: 11400000, guid: b9103559816e90b4bb9ad1c51c994788, type: 2}
+  magicalKey: {fileID: 11400000, guid: 47957bd6809f9ea428adfbdd4e7ac988, type: 2}

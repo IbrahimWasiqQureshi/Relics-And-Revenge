@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2a1d7a1c4dafd14481e47ab390623a2, type: 3}
+  m_Name: BossRewardSettings_Boss1
+  m_EditorClassIdentifier: Assembly-CSharp::BossRewardSettings
+  maxEpisodeSeconds: 60
+  bossTrainingHealth: 150
+  winReward: 1
+  loseReward: -1
+  timeoutReward: -0.5
+  damageDealt: 2
+  damageTaken: -1
+  blockedAHit: 0.05
+  attackWasBlocked: -0.03
+  attackWasDodged: -0.03
+  attackUseCost: -0.004
+  timePenaltyPerSecond: -0.01
+  closenessPerSecond: 0.004
+  closenessRange: 8
+  approachShapingPerMeter: 0.05
+  evadedAttack: 0.05
+  counterWindowSeconds: 1.5
+  counterAttackBonus: 0.3
+  dodgedHit: 0.1
+  dodgeUseCost: -0.01

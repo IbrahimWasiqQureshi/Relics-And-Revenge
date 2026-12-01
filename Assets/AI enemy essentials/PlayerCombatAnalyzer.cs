@@ -216,7 +216,10 @@ public class PlayerCombatAnalyzer : MonoBehaviour
 
     private float CurrentDistance()
     {
-        Vector3 diff = combatant.CombatTransform.position - enemy.position;
+        // enemy can still be empty if another script calls SetPlayer before this Awake ran
+        Transform self = enemy != null ? enemy : transform;
+
+        Vector3 diff = combatant.CombatTransform.position - self.position;
         diff.y = 0f;
         return diff.magnitude;
     }
