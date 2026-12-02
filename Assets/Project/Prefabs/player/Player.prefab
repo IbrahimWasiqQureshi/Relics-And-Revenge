@@ -11502,6 +11502,8 @@ MonoBehaviour:
   sparkSize: 0.6
   sparkOffset: {x: 0, y: 0, z: 0}
   cleanupDelay: 1
+  impactScale: 1
+  useSteelImpact: 0
   enemyWeaponTag: EnemyWeapon
 --- !u!1 &7347046356996664640
 GameObject:

@@ -1579,6 +1579,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LockOnTarget
   targetPoint: {fileID: 0}
+  isBoss: 0
+  maxLockRange: 0
 --- !u!1 &718696635
 GameObject:
   m_ObjectHideFlags: 0
@@ -1658,6 +1660,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDamage
   damage: 20
   targetTag: Player
+  sweep: 1
+  rehitDelay: 0.3
+  knockback: 0.45
 --- !u!65 &725759281
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4606,6 +4611,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LockOnTarget
   targetPoint: {fileID: 1674962902}
+  isBoss: 0
+  maxLockRange: 0
 --- !u!114 &2062530047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6862,6 +6869,71 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1001 &1810130895757881893
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1557825621991782410, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1557825621991782410, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2688204266558948013, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_Name
+      value: Archer
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.4312729
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.000000009952714
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -31.38128
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162916074917292568, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c548e26274cef7f4c97a814630a38e4e, type: 3}
 --- !u!1 &1810909996670352723
 GameObject:
   m_ObjectHideFlags: 0
@@ -10324,6 +10396,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDamage
   damage: 8
   targetTag: Player
+  sweep: 1
+  rehitDelay: 0.3
+  knockback: 0.45
 --- !u!1 &5723109761188237627
 GameObject:
   m_ObjectHideFlags: 0
@@ -12983,3 +13058,4 @@ SceneRoots:
   - {fileID: 93780274}
   - {fileID: 2134485906}
   - {fileID: 1864919660}
+  - {fileID: 1810130895757881893}

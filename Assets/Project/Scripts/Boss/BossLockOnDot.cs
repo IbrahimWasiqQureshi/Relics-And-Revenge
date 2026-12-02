@@ -26,6 +26,8 @@ public class BossLockOnDot : MonoBehaviour
 
     private void OnGUI()
     {
+        return;   // the lock-on dot is drawn by LockOnManager for every enemy now
+#pragma warning disable 0162
         if (Event.current.type != EventType.Repaint) return;
         if (PauseMenu.IsPaused) return;
         if (manager == null) manager = FindFirstObjectByType<LockOnManager>();
@@ -50,6 +52,7 @@ public class BossLockOnDot : MonoBehaviour
         GUI.color = new Color(1f, 0.97f, 0.95f, 1f);
         GUI.DrawTexture(new Rect(c.x - d * 0.5f, c.y - d * 0.5f, d, d), tex);
         GUI.color = Color.white;
+#pragma warning restore 0162
     }
 
     // a round dot: solid centre, soft edge

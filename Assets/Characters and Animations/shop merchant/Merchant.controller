@@ -99,13 +99,13 @@ AnimatorStateMachine:
   m_ChildStates:
   - serializedVersion: 1
     m_State: {fileID: -4198253803144077413}
-    m_Position: {x: 200, y: 0, z: 0}
+    m_Position: {x: 280, y: -30, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 7451676051883173265}
-    m_Position: {x: 235, y: 65, z: 0}
+    m_Position: {x: 260, y: 100, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -4166801865155351089}
-    m_Position: {x: 270, y: 130, z: 0}
+    m_Position: {x: 60, y: -160, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions:
   - {fileID: 5241554341348418303}

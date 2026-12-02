@@ -23,8 +23,16 @@ public class LockOnManager : MonoBehaviour
     public GameObject targetDotPrefab;
 
     [Header("Target Outline")]
-    [Tooltip("White outline on the selected enemy, red once locked on.")]
-    public bool useOutline = true;
+    [Tooltip("Old white / red outline (no longer used: replaced by the souls-style lock-on dot).")]
+    [HideInInspector] public bool useOutline = false;
+
+    [Header("Lock-On Dot (souls style)")]
+    [Tooltip("Soft white dot on the enemy you're aiming at; turns red when locked on.")]
+    public bool showDot = true;
+    public float dotCoreSize = 16f;      // px at 1080p
+    public float dotGlowSize = 58f;      // soft blurred ring around it
+    public Color dotSelectedColor = new Color(1f, 1f, 1f, 0.95f);
+    public Color dotLockedColor = new Color(1f, 0.16f, 0.12f, 1f);
 
     private Dictionary<LockOnTarget, LockOnOutline> outlines =
         new Dictionary<LockOnTarget, LockOnOutline>();
@@ -80,7 +88,7 @@ public class LockOnManager : MonoBehaviour
 
         CheckCurrentTarget();
 
-        UpdateOutlines();
+        // old outline system removed: the lock-on dot (OnGUI below) replaces it
     }
 
     /// <summary>Finds the active object tagged Player and switches lock-on to it.</summary>
@@ -133,6 +141,10 @@ public class LockOnManager : MonoBehaviour
                 );
 
             if (distance > detectionRange)
+                continue;
+
+            // some enemies (archers) can only be locked in close fighting
+            if (target.maxLockRange > 0f && distance > target.maxLockRange)
                 continue;
 
             if (!IsTargetOnScreen(target))
@@ -607,7 +619,8 @@ public class LockOnManager : MonoBehaviour
             );
 
 
-        if (distance > maxLockDistance)
+        if (distance > maxLockDistance ||
+            (currentTarget.maxLockRange > 0f && distance > currentTarget.maxLockRange + 2f))
         {
             Unlock();
 
@@ -856,5 +869,143 @@ private void UpdateOutlines()
             player.position,
             maxLockDistance
         );
+    }
+
+    // =========================================================
+    // SOULS-STYLE LOCK-ON DOT
+    // =========================================================
+    // White soft dot on the enemy you're aiming at (Tab / R3 would lock it),
+    // red once you're locked on. Sits on the chest and follows the body.
+
+    private static Texture2D dotTex;
+    private LockOnTarget dotTarget;
+    private float dotAlpha;
+    private float dotRed;          // 0 white .. 1 red
+    private float dotPop;          // little 'pop' when locking on
+
+    /// Where the dot sits / the camera aims: the target point, else the chest, else the body centre.
+    public static Vector3 AimPoint(LockOnTarget t)
+    {
+        if (t.targetPoint != null) return t.targetPoint.position;
+        Animator an = t.GetComponentInChildren<Animator>();
+        if (an != null && an.isHuman)
+        {
+            Transform chest = an.GetBoneTransform(HumanBodyBones.Chest);
+            if (chest == null) chest = an.GetBoneTransform(HumanBodyBones.Spine);
+            if (chest != null) return chest.position;
+        }
+        Collider c = t.GetComponent<Collider>();
+        if (c != null) return c.bounds.center;
+        return t.transform.position + Vector3.up * 1.2f;
+    }
+
+    private void LateUpdate()
+    {
+        float dt = Time.unscaledDeltaTime;
+        LockOnTarget want = (currentTarget != null && !currentTarget.IsDead) ? currentTarget : null;
+        if (want != null) dotTarget = want;
+        dotAlpha = Mathf.MoveTowards(dotAlpha, want != null ? 1f : 0f, dt * 8f);
+        bool wasRed = dotRed > 0.5f;
+        dotRed = Mathf.MoveTowards(dotRed, IsLockedOn ? 1f : 0f, dt * 7f);
+        if (!wasRed && dotRed > 0.5f) dotPop = 1f;
+        dotPop = Mathf.MoveTowards(dotPop, 0f, dt * 4f);
+        if (dotAlpha <= 0f) dotTarget = null;
+        UpdateDotUI();
+    }
+
+    // drawn with a small overlay canvas (above the HUD), not OnGUI
+    private RectTransform dotRoot;
+    private UnityEngine.UI.Image dotGlowImg, dotCoreImg;
+
+    private void EnsureDotUI()
+    {
+        if (dotRoot != null) return;
+        if (dotTex == null) dotTex = MakeDotTexture();
+        Sprite sprite = Sprite.Create(dotTex, new Rect(0, 0, dotTex.width, dotTex.height), new Vector2(0.5f, 0.5f));
+
+        var canvasGo = new GameObject("LockOn Dot Canvas");
+        var canvas = canvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 60;
+        var scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 1f;
+
+        var rootGo = new GameObject("Dot", typeof(RectTransform));
+        dotRoot = (RectTransform)rootGo.transform;
+        dotRoot.SetParent(canvasGo.transform, false);
+        dotRoot.anchorMin = dotRoot.anchorMax = Vector2.zero;
+        dotGlowImg = MakeDotImage("Glow", sprite);
+        dotCoreImg = MakeDotImage("Core", sprite);
+        rootGo.SetActive(false);
+    }
+
+    private UnityEngine.UI.Image MakeDotImage(string name, Sprite sprite)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(dotRoot, false);
+        var img = go.AddComponent<Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    private void UpdateDotUI()
+    {
+        if (!showDot) { if (dotRoot != null) dotRoot.gameObject.SetActive(false); return; }
+        EnsureDotUI();
+        bool show = dotTarget != null && dotAlpha > 0.01f && playerCamera != null && !PauseMenu.IsPaused;
+        Vector3 sp = Vector3.zero;
+        if (show)
+        {
+            sp = playerCamera.WorldToScreenPoint(AimPoint(dotTarget));
+            if (sp.z <= 0f) show = false;
+        }
+        if (dotRoot.gameObject.activeSelf != show) dotRoot.gameObject.SetActive(show);
+        if (!show) return;
+
+        Canvas canvas = dotRoot.GetComponentInParent<Canvas>();
+        float k = canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+        dotRoot.anchoredPosition = new Vector2(sp.x, sp.y) / k;
+
+        float pulse = IsLockedOn ? 1f + 0.05f * Mathf.Sin(Time.unscaledTime * 4.5f) : 1f;
+        float pop = 1f + 0.45f * dotPop;
+        Color col = Color.Lerp(dotSelectedColor, dotLockedColor, dotRed);
+
+        float g = dotGlowSize * pulse * pop;
+        dotGlowImg.rectTransform.sizeDelta = new Vector2(g, g);
+        Color glow = col; glow.a *= 0.45f * dotAlpha;
+        dotGlowImg.color = glow;
+
+        float d = dotCoreSize * pulse * pop;
+        dotCoreImg.rectTransform.sizeDelta = new Vector2(d, d);
+        Color core = Color.Lerp(col, Color.white, 0.35f); core.a = col.a * dotAlpha;
+        dotCoreImg.color = core;
+    }
+
+    private void OnDestroy()
+    {
+        if (dotRoot != null) Destroy(dotRoot.root.gameObject);
+    }
+
+    // round dot: bright centre that blurs out towards the edge
+    private static Texture2D MakeDotTexture()
+    {
+        const int n = 96;
+        Texture2D t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        t.wrapMode = TextureWrapMode.Clamp;
+        t.filterMode = FilterMode.Bilinear;
+        float r = n * 0.5f;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r)) / r;
+                float a = Mathf.Exp(-d * d * 5.5f);                 // gaussian blur falloff
+                a = Mathf.Clamp01((a - 0.004f) * 1.25f);
+                t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        t.Apply();
+        return t;
     }
 }

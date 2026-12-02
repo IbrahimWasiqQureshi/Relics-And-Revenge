@@ -37,6 +37,10 @@ public class WeaponCollider : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // the player's sword / kick: WeaponDamage hits NPCs (sweep, blood, reaction)
+        if (GetComponent<WeaponDamage>() != null && transform.root.CompareTag("Player"))
+            return;
+
         // Check for NPC on the object we hit
         NPCController npc = other.GetComponent<NPCController>();
 

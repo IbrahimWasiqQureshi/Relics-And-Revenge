@@ -182,7 +182,37 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     }
 
     
-public void OnBlockedHit()
+// ---- projectiles (arrows) ----
+    /// True while dodge i-frames are on: projectiles fly straight through.
+    public bool IsDodgingNow { get { return playerController != null && playerController.IsDodgeInvulnerable; } }
+
+    /// Can the guard stop something flying in this direction? (holding block, facing it, stamina left)
+    public bool CanBlockProjectile(Vector3 travelDir)
+    {
+        if (isDead || playerController == null || !playerController.isBlocking) return false;
+        if (stamina != null && stamina.GuardBreakWhenEmpty && stamina.IsEmpty) return false;
+        Vector3 from = -travelDir; from.y = 0f;
+        if (from.sqrMagnitude < 0.0001f) return true;
+        return Vector3.Angle(transform.forward, from) < 80f;   // only what comes from the front
+    }
+
+    /// A projectile hit the guard at 'point': same as a sword hitting the shield.
+    public void BlockProjectile(Vector3 point) { BlockProjectile(point, Vector3.zero); }
+
+    public void BlockProjectile(Vector3 point, Vector3 dir)
+    {
+        if (ShieldBlock.Instance != null) ShieldBlock.Instance.SetContactPoint(point, dir);
+        if (isDead) return;
+        if (isInvincible)
+        {
+            // still inside the last block's recovery: just the sparks
+            if (ShieldBlock.Instance != null) ShieldBlock.Instance.PlayBlockSparks();
+            return;
+        }
+        OnBlockedHit();
+    }
+
+    public void OnBlockedHit()
     {
         if (isDead || isInvincible)
             return;

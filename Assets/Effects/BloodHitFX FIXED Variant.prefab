@@ -170,11 +170,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5412667546603280575, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.86
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7905871579395326202, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.86
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8111798126371338087, guid: 7c29029cb4117504395c96c2a84ce63b, type: 3}
       propertyPath: looping

@@ -105,15 +105,29 @@ public class WeaponDamage : MonoBehaviour
 
     private void TryHit(Collider other, bool fromSweep)
     {
+        if (hitbox == null) hitbox = GetComponent<Collider>();
         if (other == null || other == hitbox) return;
         if (other.transform.IsChildOf(transform.root)) return;          // our own body
         // the target itself, or an untagged solid body part of it (not its weapon / shield / feet triggers)
         bool part = !other.isTrigger && other.CompareTag("Untagged") && other.transform.root.CompareTag(targetTag);
-        if (!other.CompareTag(targetTag) && !part) return;
+        // civilians (NPCController) can be hit by the player's weapons too
+        NPCController npc = null;
+        if (transform.root.CompareTag("Player") && !other.isTrigger)
+            npc = other.GetComponentInParent<NPCController>();
+        if (npc != null && npc.IsDead()) return;
+        AmbientNPC ambient = null;
+        if (npc == null && transform.root.CompareTag("Player") && !other.isTrigger)
+            ambient = other.GetComponentInParent<AmbientNPC>();
+        if (ambient != null && ambient.IsDead()) return;
 
-        IDamageable damageable = other.GetComponentInParent<IDamageable>();
-        if (damageable == null) return;
-        Component target = damageable as Component;
+        IDamageable damageable = null;
+        if (npc == null && ambient == null)
+        {
+            if (!other.CompareTag(targetTag) && !part) return;
+            damageable = other.GetComponentInParent<IDamageable>();
+            if (damageable == null) return;
+        }
+        Component target = npc != null ? (Component)npc : ambient != null ? (Component)ambient : damageable as Component;
         if (target == null) return;
 
         if (fromSweep) touchingNow.Add(target);
@@ -125,9 +139,13 @@ public class WeaponDamage : MonoBehaviour
         lastHit[target] = Time.time;
 
         // 1) damage
-        damageable.TakeDamage(Mathf.RoundToInt(damage * DamageMultiplier));
+        if (npc != null) npc.ReceiveHit(transform.root, true);
+        else if (ambient != null) ambient.ReceiveHit(transform.root, true);
+        else damageable.TakeDamage(Mathf.RoundToInt(damage * DamageMultiplier));
 
-        // 2) effects
+        // 2) effects (looked up again in case this object woke up late)
+        if (blood == null) blood = GetComponent<SwordBloodEffect>();
+        if (feedback == null) feedback = GetComponent<SwordHitFeedback>();
         Vector3 point = ContactPoint(other);
         if (blood != null) blood.SpawnAt(target.transform, point);
         if (feedback != null) feedback.OnHit(target.gameObject, point, transform.root.position, DamageMultiplier > 1.01f);
@@ -142,13 +160,80 @@ public class WeaponDamage : MonoBehaviour
         else HitPush.Apply(target.gameObject, dir.normalized, push);
     }
 
+    // Where the blade meets the BODY (never the top of the head / above it):
+    // closest point between the blade and the enemy's spine (hips -> neck),
+    // pushed out to the body surface on the blade's side.
     private Vector3 ContactPoint(Collider other)
     {
-        Vector3 c = hitbox != null ? hitbox.bounds.center : transform.position;
-        MeshCollider mesh = other as MeshCollider;
-        bool unsupported = other is CharacterController || (mesh != null && !mesh.convex);
-        Vector3 onTarget = unsupported ? other.bounds.ClosestPoint(c) : other.ClosestPoint(c);
-        return Vector3.Lerp(onTarget, c, 0.25f);
+        // blade as a segment along the hitbox's longest axis
+        Vector3 b0, b1;
+        BoxCollider box = hitbox as BoxCollider;
+        if (box != null)
+        {
+            Vector3 size = Vector3.Scale(box.size, transform.lossyScale);
+            Vector3 axis = size.x >= size.y && size.x >= size.z ? transform.right * size.x
+                         : size.y >= size.z ? transform.up * size.y : transform.forward * size.z;
+            Vector3 c = transform.TransformPoint(box.center);
+            b0 = c - axis * 0.5f; b1 = c + axis * 0.5f;
+        }
+        else
+        {
+            Vector3 c = hitbox != null ? hitbox.bounds.center : transform.position;
+            b0 = b1 = c;
+        }
+
+        // body axis of the target
+        Transform root = other.transform.root;
+        Animator an = other.GetComponentInParent<Animator>();
+        Vector3 s0, s1;
+        float radius = 0.18f;
+        if (an != null && an.isHuman && an.GetBoneTransform(HumanBodyBones.Hips) != null)
+        {
+            Transform hips = an.GetBoneTransform(HumanBodyBones.Hips);
+            Transform neck = an.GetBoneTransform(HumanBodyBones.Neck);
+            if (neck == null) neck = an.GetBoneTransform(HumanBodyBones.Chest);
+            s0 = hips.position - Vector3.up * 0.15f;
+            s1 = neck != null ? neck.position : hips.position + Vector3.up * 0.5f;
+        }
+        else
+        {
+            Bounds bb = other.bounds;
+            s0 = new Vector3(bb.center.x, bb.min.y + bb.size.y * 0.35f, bb.center.z);
+            s1 = new Vector3(bb.center.x, bb.min.y + bb.size.y * 0.8f, bb.center.z);
+            radius = Mathf.Min(bb.extents.x, bb.extents.z) * 0.8f;
+        }
+
+        Vector3 onBlade, onBody;
+        ClosestPointsOnSegments(b0, b1, s0, s1, out onBlade, out onBody);
+        Vector3 outward = onBlade - onBody;
+        outward.y = 0f;
+        if (outward.sqrMagnitude < 0.0001f) outward = transform.root.position - onBody;
+        outward.y = 0f;
+        return onBody + outward.normalized * radius;
+    }
+
+    private static void ClosestPointsOnSegments(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2, out Vector3 c1, out Vector3 c2)
+    {
+        Vector3 d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
+        float a = Vector3.Dot(d1, d1), e = Vector3.Dot(d2, d2), f = Vector3.Dot(d2, r);
+        float s, t;
+        if (a <= 1e-6f && e <= 1e-6f) { c1 = p1; c2 = p2; return; }
+        if (a <= 1e-6f) { s = 0f; t = Mathf.Clamp01(f / e); }
+        else
+        {
+            float c = Vector3.Dot(d1, r);
+            if (e <= 1e-6f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+            else
+            {
+                float b = Vector3.Dot(d1, d2), denom = a * e - b * b;
+                s = denom > 1e-6f ? Mathf.Clamp01((b * f - c * e) / denom) : 0f;
+                t = (b * s + f) / e;
+                if (t < 0f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+                else if (t > 1f) { t = 1f; s = Mathf.Clamp01((b - c) / a); }
+            }
+        }
+        c1 = p1 + d1 * s;
+        c2 = p2 + d2 * t;
     }
 }
 

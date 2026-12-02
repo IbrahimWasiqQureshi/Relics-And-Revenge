@@ -40,6 +40,8 @@ public class SwordBloodEffect : MonoBehaviour
     public void SpawnAt(Transform target, Vector3 point)
     {
         if (bloodPrefab == null || target == null) return;
+        if (attacker == null) attacker = transform.root;
+        if (hitbox == null) hitbox = GetComponent<Collider>();
         if (!CanSpawnFor(target)) return;
         point += spawnOffset;
 

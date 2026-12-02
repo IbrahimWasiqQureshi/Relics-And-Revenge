@@ -832,6 +832,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDamage
   damage: 5
   targetTag: Enemy
+  sweep: 1
+  rehitDelay: 0.3
+  knockback: 0.45
 --- !u!114 &7345015379568891833
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -956,6 +959,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDamage
   damage: 20
   targetTag: Enemy
+  sweep: 1
+  rehitDelay: 0.3
+  knockback: 0.45
 --- !u!114 &7547893721716953151
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -986,6 +992,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c177d353e3eb31c479bdf64b6d8bd225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SwordHitFeedback
+  enableImpact: 1
+  impactColor: {r: 1, g: 0.72, b: 0.42, a: 1}
   enableHitFlash: 1
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashDuration: 0.1
@@ -993,7 +1001,6 @@ MonoBehaviour:
   enableHitStop: 1
   hitStopDuration: 0.07
   hitStopTimeScale: 0.05
-  targetTag: Enemy
 --- !u!114 &2838355244159137589
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6095,8 +6102,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.2140502, y: 1.2516602, z: 0.07296583}
-  m_Center: {x: 0.01364407, y: 0.38285083, z: -0.059776958}
+  m_Size: {x: 0.7313958, y: 0.861334, z: 0.2}
+  m_Center: {x: 0.000058591366, y: 0.3758127, z: -0.07039857}
 --- !u!114 &2230226511929362844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6113,6 +6120,8 @@ MonoBehaviour:
   sparkSize: 0.3
   sparkOffset: {x: 0, y: 0, z: 0}
   cleanupDelay: 0.6
+  impactScale: 1
+  useSteelImpact: 0
   enemyWeaponTag: EnemyWeapon
 --- !u!4 &4380366690017260051 stripped
 Transform:
@@ -6511,6 +6520,7 @@ MonoBehaviour:
   SpeedChangeRate: 10
   BlockRotationSpeed: 75
   BlockMaxTurnAngle: 60
+  BlockFaceCameraSpeed: 900
   LockOnRotationSpeed: 12
   LockOnAnimationDampTime: 0.15
   LockOnCameraSpeed: 5
@@ -6581,6 +6591,9 @@ MonoBehaviour:
   heavyAttackDuration: 1.45
   heavyAfterLightDelay: 0.6
   swordDamage: {fileID: 0}
+  attackTowardsCamera: 1
+  attackTurnSpeed: 1080
+  attackTurnWindow: 0.3
   attackMoveMultiplier: 0.5
   dodgeKey: 308
   dodgeOnlyWhenLockedOn: 0
